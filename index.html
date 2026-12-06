@@ -158,10 +158,10 @@
                     <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full p-2 bg-gradient-to-tr from-pink-400 via-rose-300 to-amber-200 shadow-lg">
                         <div class="w-full h-full rounded-full overflow-hidden bg-pink-50 relative">
                             <img id="ta-avatar-img" 
-                                 src="https://placehold.co/400x400/ffe4e9/f43f62?text=Anh+Tro+Giang" 
-                                 alt="Ảnh Trợ Giảng" 
+                                 src="Ms. Trà.jpg" 
+                                 alt="Ảnh Ms. Trà" 
                                  class="w-full h-full object-cover transition duration-300 group-hover:scale-105"
-                                 onerror="this.src='https://placehold.co/400x400/ffe4e9/f43f62?text=Lovely+TA'">
+                                 onerror="this.src='https://placehold.co/400x400/ffe4e9/f43f62?text=Ms.+Tra'">
                             
                             <!-- Lớp phủ cho phép đổi ảnh Avatar -->
                             <label for="avatar-upload-input" class="absolute inset-0 bg-pink-900/50 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[2px]">
@@ -186,15 +186,19 @@
 
                     <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
                         <h1 class="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold text-pink-600 drop-shadow-sm">
-                            Farewell <span id="ta-name-display" class="underline decoration-pink-300 decoration-wavy underline-offset-4">Chị Trợ Giảng</span>!
+                            Farewell <span id="ta-name-display" class="underline decoration-pink-300 decoration-wavy underline-offset-4">Ms. Trà</span>!
                         </h1>
                         <button onclick="openEditHeaderModal()" title="Chỉnh sửa tên và lời mở đầu" class="text-pink-400 hover:text-pink-600 bg-pink-50 hover:bg-pink-100 p-2 rounded-full transition">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </button>
+                        <button onclick="openCloudConfigModal()" title="Cấu hình lưu trữ khi đưa lên GitHub" class="text-amber-500 hover:text-amber-600 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-full text-xs font-bold border border-amber-200 transition flex items-center gap-1">
+                            <i class="fa-solid fa-cloud"></i>
+                            <span id="cloud-status-text">Lưu trữ GitHub</span>
+                        </button>
                     </div>
 
                     <p id="ta-subtitle-display" class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mb-5">
-                        Cảm ơn Ms. Trà vì đã luôn tận tâm và đồng hành cùng lớp trong suốt thời gian qua. Mùa Giáng sinh này tuy có chút lưu luyến khi phải nói lời tạm biệt, nhưng cả lớp chúc Trà luôn rạng rỡ, hạnh phúc và thành công rực rỡ trên chặng đường mới nhé! 🎄💖
+                        Cảm ơn Ms. Trà vì đã luôn tận tâm, dịu dàng và đồng hành cùng lớp trong suốt thời gian qua. Mùa Giáng sinh này tuy có chút lưu luyến khi phải nói lời tạm biệt, nhưng cả lớp chúc Ms. Trà luôn rạng rỡ, hạnh phúc và thành công rực rỡ trên chặng đường mới nhé! 🎄💖
                     </p>
 
                     <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
@@ -430,26 +434,145 @@
         </div>
     </div>
 
-    <!-- SCRIPT LOGIC & FIREBASE CLOUD STORAGE -->
+    <!-- MODAL CHỈNH SỬA LỜI CHÚC ĐÃ GỬI -->
+    <div id="edit-wish-modal" class="fixed inset-0 bg-pink-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-pink-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-pink-600 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-nib"></i>
+                    <span>Chỉnh Sửa Lời Chúc</span>
+                </h3>
+                <button onclick="closeEditWishModal()" class="text-gray-400 hover:text-pink-500 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveEditedWish(event)" class="space-y-4">
+                <input type="hidden" id="edit-wish-id">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Tên người gửi</label>
+                    <input type="text" id="edit-wish-name" required class="w-full px-4 py-2.5 bg-pink-50 border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Biểu tượng Giáng sinh</label>
+                    <div class="flex gap-2 flex-wrap" id="edit-sticker-selector">
+                        <button type="button" onclick="selectEditSticker('🎄', this)" class="edit-sticker-btn bg-pink-50 border border-pink-200 text-xl p-2 rounded-xl">🎄</button>
+                        <button type="button" onclick="selectEditSticker('🎅', this)" class="edit-sticker-btn bg-pink-50 border border-pink-200 text-xl p-2 rounded-xl">🎅</button>
+                        <button type="button" onclick="selectEditSticker('🎁', this)" class="edit-sticker-btn bg-pink-50 border border-pink-200 text-xl p-2 rounded-xl">🎁</button>
+                        <button type="button" onclick="selectEditSticker('⛄', this)" class="edit-sticker-btn bg-pink-50 border border-pink-200 text-xl p-2 rounded-xl">⛄</button>
+                        <button type="button" onclick="selectEditSticker('💖', this)" class="edit-sticker-btn bg-pink-50 border border-pink-200 text-xl p-2 rounded-xl">💖</button>
+                        <button type="button" onclick="selectEditSticker('🦌', this)" class="edit-sticker-btn bg-pink-50 border border-pink-200 text-xl p-2 rounded-xl">🦌</button>
+                    </div>
+                    <input type="hidden" id="edit-wish-sticker" value="🎄">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Nội dung lời chúc</label>
+                    <textarea id="edit-wish-message" rows="4" required class="w-full px-4 py-2.5 bg-pink-50 border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm resize-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Ảnh kỷ niệm đính kèm</label>
+                    <div class="border-2 border-dashed border-pink-200 rounded-2xl p-3 text-center bg-pink-50/40">
+                        <input type="file" id="edit-wish-image-input" accept="image/*" class="hidden" onchange="previewEditedWishImage(event)">
+                        <div id="edit-image-preview-box" class="hidden relative mb-2">
+                            <img id="edit-wish-image-preview" src="" alt="Preview" class="max-h-40 mx-auto rounded-xl object-contain">
+                            <button type="button" onclick="removeEditedWishImage()" class="mt-2 text-xs text-rose-500 hover:text-rose-700 font-bold underline">
+                                <i class="fa-solid fa-trash-can"></i> Xóa ảnh này
+                            </button>
+                        </div>
+                        <button type="button" onclick="document.getElementById('edit-wish-image-input').click()" class="text-xs font-bold text-pink-600 bg-white border border-pink-200 px-3 py-1.5 rounded-full hover:bg-pink-100 transition">
+                            <i class="fa-solid fa-image"></i> Chọn / Đổi ảnh khác
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeEditWishModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition text-sm">Hủy</button>
+                    <button type="submit" class="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-xl shadow-md transition text-sm">Cập Nhật</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN XÓA LỜI CHÚC -->
+    <div id="delete-confirm-modal" class="fixed inset-0 bg-pink-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-2 border-pink-200 text-center">
+            <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-500 flex items-center justify-center text-2xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-1">Xóa lời chúc này?</h3>
+            <p class="text-xs sm:text-sm text-gray-500 mb-5">Bạn có chắc chắn muốn xóa lời chúc của <span id="delete-target-name" class="font-bold text-pink-600"></span> không? Hành động này không thể hoàn tác.</p>
+            <input type="hidden" id="delete-wish-id">
+            <div class="flex gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition text-sm">Giữ lại</button>
+                <button type="button" onclick="confirmDeleteWish()" class="flex-1 py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl shadow-md transition text-sm">Xóa luôn</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CẤU HÌNH LƯU TRỮ ĐÁM MÂY CHO GITHUB PAGES -->
+    <div id="cloud-config-modal" class="fixed inset-0 bg-pink-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-2 border-pink-200">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-pink-600 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Kết Nối Lưu Trữ Khi Đưa Lên GitHub</span>
+                </h3>
+                <button onclick="closeCloudConfigModal()" class="text-gray-400 hover:text-pink-500 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <p class="text-xs sm:text-sm text-gray-600 mb-3 leading-relaxed">
+                Vì GitHub Pages chỉ chạy trang tĩnh, để mọi học sinh có link đều gửi và xem được lời chúc/hình ảnh của nhau theo thời gian thực, bạn hãy dán đoạn mã <b>firebaseConfig</b> (từ dự án miễn phí của bạn) vào ô bên dưới hoặc dán trực tiếp vào biến <code class="bg-pink-50 text-pink-600 px-1 rounded">CUSTOM_GITHUB_CONFIG</code> trong file code trước khi đẩy lên GitHub:
+            </p>
+            <textarea id="cloud-config-input" rows="6" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 bg-pink-50/60 border border-pink-200 rounded-xl font-mono text-xs focus:outline-none focus:ring-2 focus:ring-pink-400 mb-4"></textarea>
+            <div class="flex gap-3">
+                <button type="button" onclick="closeCloudConfigModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition text-sm">Đóng</button>
+                <button type="button" onclick="applyCloudConfig()" class="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-xl shadow-md transition text-sm">Lưu & Kết Nối</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC & CLOUD STORAGE -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // 1. Khởi tạo Firebase với cấu hình môi trường
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'farewell-ta-xmas';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        // =========================================================================
+        // DÁN CẤU HÌNH ĐÁM MÂY CỦA BẠN VÀO ĐÂY TRƯỚC KHI UPLOAD LÊN GITHUB
+        // (Để tất cả học sinh mở link GitHub đều tự động kết nối chung dữ liệu)
+        // =========================================================================
+        const CUSTOM_GITHUB_CONFIG = null; 
+        // Ví dụ:
+        // const CUSTOM_GITHUB_CONFIG = {
+        //     apiKey: "AIzaSy...",
+        //     authDomain: "ten-du-an.firebaseapp.com",
+        //     projectId: "ten-du-an",
+        //     storageBucket: "ten-du-an.appspot.com",
+        //     messagingSenderId: "123456789",
+        //     appId: "1:123456789:web:abcdef"
+        // };
+
+        // 1. Khởi tạo cấu hình ứng dụng
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'farewell-ms-tra-xmas';
+        const envConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const firebaseConfig = envConfig || CUSTOM_GITHUB_CONFIG;
         
         let db = null;
         let auth = null;
         let currentUser = null;
-        let currentImageBase64 = null; // Lưu ảnh đang chọn để gửi lời chúc
+        let currentImageBase64 = null;
+        let editingWishImageBase64 = null;
+        let allWishesCache = []; // Lưu danh sách lời chúc hiện tại để chỉnh sửa mượt mà
 
-        // Dữ liệu mặc định ban đầu nếu chưa có dữ liệu trên Cloud
+        // Dữ liệu mặc định ban đầu cho Ms. Trà
         let pageSettings = {
-            taName: "Chị Trợ Giảng",
-            subtitle: "Cảm ơn vì đã luôn tận tâm, dịu dàng và đồng hành cùng chúng mình trong suốt thời gian qua. Mùa Giáng sinh này tuy có chút lưu luyến khi phải nói lời tạm biệt, nhưng tụi mình chúc bạn luôn rạng rỡ, hạnh phúc và thành công rực rỡ trên chặng đường mới nhé! 🎄💖",
-            avatarUrl: "https://placehold.co/400x400/ffe4e9/f43f62?text=Anh+Tro+Giang",
+            taName: "Ms. Trà",
+            subtitle: "Cảm ơn Ms. Trà vì đã luôn tận tâm, dịu dàng và đồng hành cùng lớp trong suốt thời gian qua. Mùa Giáng sinh này tuy có chút lưu luyến khi phải nói lời tạm biệt, nhưng cả lớp chúc Ms. Trà luôn rạng rỡ, hạnh phúc và thành công rực rỡ trên chặng đường mới nhé! 🎄💖",
+            avatarUrl: "Ms. Trà.jpg",
             featuredPhotos: [
                 "https://placehold.co/400x400/fecdd6/e11d48?text=Ky+Niem+1+%2B",
                 "https://placehold.co/400x400/ffe4e9/f43f62?text=Ky+Niem+2+%2B",
@@ -459,15 +582,15 @@
         };
 
         // Khởi chạy ứng dụng
-        async function initApp() {
-            if (firebaseConfig) {
+        async function initApp(overrideConfig = null) {
+            const activeConfig = overrideConfig || firebaseConfig;
+            if (activeConfig) {
                 try {
-                    const app = initializeApp(firebaseConfig);
+                    const app = initializeApp(activeConfig, overrideConfig ? "customApp_" + Date.now() : undefined);
                     auth = getAuth(app);
                     db = getFirestore(app);
 
-                    // Đăng nhập ẩn danh hoặc bằng token trước khi truy vấn dữ liệu (RULE 3)
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token && !overrideConfig) {
                         await signInWithCustomToken(auth, __initial_auth_token);
                     } else {
                         await signInAnonymously(auth);
@@ -476,11 +599,13 @@
                     onAuthStateChanged(auth, (user) => {
                         if (user) {
                             currentUser = user;
+                            document.getElementById('cloud-status-text').textContent = "Đã đồng bộ Cloud";
                             setupRealtimeListeners();
                         }
                     });
                 } catch (err) {
-                    console.error("Lỗi khởi tạo Firebase:", err);
+                    console.error("Lỗi khởi tạo kết nối:", err);
+                    showToast("Cấu hình đám mây chưa hợp lệ, đang chạy chế độ tạm thời.", "error");
                     renderLocalFallback();
                 }
             } else {
@@ -488,7 +613,7 @@
             }
         }
 
-        // Lắng nghe dữ liệu thời gian thực từ Firestore (Tuân thủ nghiêm ngặt RULE 1 & RULE 2)
+        // Lắng nghe dữ liệu thời gian thực từ Firestore (Tuân thủ RULE 1 & RULE 2)
         function setupRealtimeListeners() {
             if (!db || !currentUser) return;
 
@@ -500,7 +625,6 @@
                     pageSettings = { ...pageSettings, ...data };
                     updateHeaderUI();
                 } else {
-                    // Tạo document mặc định nếu chưa tồn tại
                     setDoc(settingsDocRef, pageSettings).catch(e => console.error(e));
                 }
             }, (error) => {
@@ -514,8 +638,9 @@
                 snapshot.forEach((doc) => {
                     wishes.push({ id: doc.id, ...doc.data() });
                 });
-                // Sắp xếp mới nhất lên đầu bằng JavaScript (Tuân thủ RULE 2 - không dùng orderBy)
+                // Sắp xếp mới nhất lên đầu bằng JavaScript
                 wishes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                allWishesCache = wishes;
                 renderWishesList(wishes);
             }, (error) => {
                 console.error("Lỗi đọc danh sách lời chúc:", error);
@@ -524,14 +649,15 @@
 
         function renderLocalFallback() {
             updateHeaderUI();
-            renderWishesList([]);
+            renderWishesList(allWishesCache);
         }
 
         // Cập nhật giao diện phần Header & 4 ảnh kỷ niệm
         function updateHeaderUI() {
             document.getElementById('ta-name-display').textContent = pageSettings.taName;
             document.getElementById('ta-subtitle-display').textContent = pageSettings.subtitle;
-            document.getElementById('ta-avatar-img').src = pageSettings.avatarUrl;
+            const avatarImg = document.getElementById('ta-avatar-img');
+            avatarImg.src = pageSettings.avatarUrl || "Ms. Trà.jpg";
 
             if (Array.isArray(pageSettings.featuredPhotos)) {
                 pageSettings.featuredPhotos.forEach((url, idx) => {
@@ -720,6 +846,10 @@
                 if (db && currentUser) {
                     const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes');
                     await addDoc(wishesColRef, newWish);
+                } else {
+                    // Chế độ xem trước khi chưa gắn cấu hình GitHub
+                    allWishesCache.unshift({ id: 'temp_' + Date.now(), ...newWish });
+                    renderWishesList(allWishesCache);
                 }
 
                 // Reset form
@@ -741,14 +871,185 @@
 
         // Thả tim cho lời chúc
         window.likeWish = async function(wishId, currentLikes) {
-            if (!db || !currentUser) return;
+            if (db && currentUser && !wishId.startsWith('temp_')) {
+                try {
+                    const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes', wishId);
+                    await updateDoc(wishDocRef, {
+                        likes: (currentLikes || 0) + 1
+                    });
+                } catch (err) {
+                    console.error("Lỗi thả tim:", err);
+                }
+            } else {
+                const target = allWishesCache.find(w => w.id === wishId);
+                if (target) {
+                    target.likes = (target.likes || 0) + 1;
+                    renderWishesList(allWishesCache);
+                }
+            }
+        };
+
+        // =========================================================================
+        // CHỨC NĂNG CHỈNH SỬA & XÓA LỜI CHÚC ĐÃ GỬI
+        // =========================================================================
+        window.openEditWishModal = function(wishId) {
+            const wish = allWishesCache.find(w => w.id === wishId);
+            if (!wish) return;
+
+            document.getElementById('edit-wish-id').value = wish.id;
+            document.getElementById('edit-wish-name').value = wish.senderName;
+            document.getElementById('edit-wish-message').value = wish.message;
+            document.getElementById('edit-wish-sticker').value = wish.sticker || '🎄';
+            editingWishImageBase64 = wish.imageUrl || null;
+
+            // Highlight sticker đang chọn
+            document.querySelectorAll('.edit-sticker-btn').forEach(btn => {
+                if (btn.textContent.trim() === (wish.sticker || '🎄')) {
+                    btn.classList.add('bg-pink-200', 'border-2', 'border-pink-500');
+                } else {
+                    btn.classList.remove('bg-pink-200', 'border-2', 'border-pink-500');
+                }
+            });
+
+            // Hiển thị ảnh nếu có
+            const previewBox = document.getElementById('edit-image-preview-box');
+            const previewImg = document.getElementById('edit-wish-image-preview');
+            if (editingWishImageBase64) {
+                previewImg.src = editingWishImageBase64;
+                previewBox.classList.remove('hidden');
+            } else {
+                previewImg.src = '';
+                previewBox.classList.add('hidden');
+            }
+
+            document.getElementById('edit-wish-modal').classList.remove('hidden');
+        };
+
+        window.closeEditWishModal = function() {
+            document.getElementById('edit-wish-modal').classList.add('hidden');
+            document.getElementById('edit-wish-image-input').value = '';
+        };
+
+        window.selectEditSticker = function(sticker, btnElement) {
+            document.getElementById('edit-wish-sticker').value = sticker;
+            document.querySelectorAll('.edit-sticker-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-200', 'border-2', 'border-pink-500');
+            });
+            btnElement.classList.add('bg-pink-200', 'border-2', 'border-pink-500');
+        };
+
+        window.previewEditedWishImage = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
             try {
-                const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes', wishId);
-                await updateDoc(wishDocRef, {
-                    likes: (currentLikes || 0) + 1
-                });
+                editingWishImageBase64 = await compressImage(file, 750, 0.75);
+                document.getElementById('edit-wish-image-preview').src = editingWishImageBase64;
+                document.getElementById('edit-image-preview-box').classList.remove('hidden');
             } catch (err) {
-                console.error("Lỗi thả tim:", err);
+                showToast("Lỗi xử lý ảnh!", "error");
+            }
+        };
+
+        window.removeEditedWishImage = function() {
+            editingWishImageBase64 = null;
+            document.getElementById('edit-wish-image-input').value = '';
+            document.getElementById('edit-wish-image-preview').src = '';
+            document.getElementById('edit-image-preview-box').classList.add('hidden');
+        };
+
+        window.saveEditedWish = async function(event) {
+            event.preventDefault();
+            const wishId = document.getElementById('edit-wish-id').value;
+            const newName = document.getElementById('edit-wish-name').value.trim();
+            const newMessage = document.getElementById('edit-wish-message').value.trim();
+            const newSticker = document.getElementById('edit-wish-sticker').value;
+
+            if (!newName || !newMessage) {
+                showToast("Tên và lời chúc không được để trống!", "error");
+                return;
+            }
+
+            const updatedData = {
+                senderName: newName,
+                message: newMessage,
+                sticker: newSticker,
+                imageUrl: editingWishImageBase64,
+                updatedAt: Date.now()
+            };
+
+            try {
+                if (db && currentUser && !wishId.startsWith('temp_')) {
+                    const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes', wishId);
+                    await updateDoc(wishDocRef, updatedData);
+                } else {
+                    const idx = allWishesCache.findIndex(w => w.id === wishId);
+                    if (idx !== -1) {
+                        allWishesCache[idx] = { ...allWishesCache[idx], ...updatedData };
+                        renderWishesList(allWishesCache);
+                    }
+                }
+                closeEditWishModal();
+                showToast("Đã cập nhật lời chúc thành công! ✨", "success");
+            } catch (err) {
+                console.error("Lỗi cập nhật lời chúc:", err);
+                showToast("Không thể cập nhật lời chúc, vui lòng thử lại!", "error");
+            }
+        };
+
+        window.openDeleteModal = function(wishId, senderName) {
+            document.getElementById('delete-wish-id').value = wishId;
+            document.getElementById('delete-target-name').textContent = senderName;
+            document.getElementById('delete-confirm-modal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = function() {
+            document.getElementById('delete-confirm-modal').classList.add('hidden');
+        };
+
+        window.confirmDeleteWish = async function() {
+            const wishId = document.getElementById('delete-wish-id').value;
+            if (!wishId) return;
+
+            try {
+                if (db && currentUser && !wishId.startsWith('temp_')) {
+                    const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes', wishId);
+                    await deleteDoc(wishDocRef);
+                } else {
+                    allWishesCache = allWishesCache.filter(w => w.id !== wishId);
+                    renderWishesList(allWishesCache);
+                }
+                closeDeleteModal();
+                showToast("Đã xóa lời chúc!", "info");
+            } catch (err) {
+                console.error("Lỗi xóa lời chúc:", err);
+                showToast("Không thể xóa lời chúc lúc này!", "error");
+            }
+        };
+
+        // Cấu hình kết nối đám mây trực tiếp trên giao diện (Hỗ trợ GitHub Pages)
+        window.openCloudConfigModal = function() {
+            document.getElementById('cloud-config-modal').classList.remove('hidden');
+        };
+
+        window.closeCloudConfigModal = function() {
+            document.getElementById('cloud-config-modal').classList.add('hidden');
+        };
+
+        window.applyCloudConfig = function() {
+            const raw = document.getElementById('cloud-config-input').value.trim();
+            try {
+                // Hỗ trợ cả định dạng JSON lẫn object JS copy trực tiếp
+                const cleaned = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
+                const parsed = (new Function("return " + cleaned))();
+                if (parsed && parsed.projectId && parsed.apiKey) {
+                    closeCloudConfigModal();
+                    initApp(parsed);
+                    showToast("Đang kết nối tới cơ sở dữ liệu của bạn...", "success");
+                } else {
+                    showToast("Thiếu thông tin projectId hoặc apiKey!", "error");
+                }
+            } catch (e) {
+                showToast("Định dạng cấu hình chưa đúng, hãy kiểm tra lại nhé!", "error");
             }
         };
 
@@ -763,7 +1064,7 @@
                     <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-10 text-center border-2 border-dashed border-pink-200">
                         <div class="text-5xl mb-3">🎅🎄</div>
                         <h3 class="text-lg font-bold text-pink-600 mb-1">Chưa có lời chúc nào trên cây thông!</h3>
-                        <p class="text-sm text-gray-500">Hãy là người đầu tiên gửi thiệp Giáng sinh và hình ảnh kỷ niệm cho trợ giảng nhé!</p>
+                        <p class="text-sm text-gray-500">Hãy là người đầu tiên gửi thiệp Giáng sinh và hình ảnh kỷ niệm cho Ms. Trà nhé!</p>
                     </div>
                 `;
                 return;
@@ -780,7 +1081,7 @@
                 return `
                     <article class="bg-white/90 backdrop-blur-md rounded-3xl p-6 shadow-md hover:shadow-xl shadow-pink-200/40 border border-pink-100 transition duration-300 relative overflow-hidden">
                         <!-- Dải ruy băng góc trên -->
-                        <div class="flex items-start justify-between gap-4 mb-3">
+                        <div class="flex items-start justify-between gap-3 mb-3">
                             <div class="flex items-center gap-3">
                                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-200 flex items-center justify-center text-2xl shadow-sm border border-pink-200 shrink-0">
                                     ${wish.sticker || '🎄'}
@@ -788,16 +1089,24 @@
                                 <div>
                                     <h4 class="font-bold text-gray-800 text-base sm:text-lg">${safeName}</h4>
                                     <span class="text-xs text-pink-400 font-medium flex items-center gap-1">
-                                        <i class="fa-regular fa-clock"></i> ${dateStr}
+                                        <i class="fa-regular fa-clock"></i> ${dateStr} ${wish.updatedAt ? '(đã chỉnh sửa)' : ''}
                                     </span>
                                 </div>
                             </div>
 
-                            <!-- Nút Thả tim -->
-                            <button onclick="likeWish('${wish.id}', ${wish.likes || 0})" class="bg-pink-50 hover:bg-pink-100 text-pink-500 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 border border-pink-200 transition active:scale-90">
-                                <i class="fa-solid fa-heart text-rose-500"></i>
-                                <span>${wish.likes || 0}</span>
-                            </button>
+                            <!-- Cụm nút Thả tim, Sửa, Xóa -->
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="likeWish('${wish.id}', ${wish.likes || 0})" title="Thả tim" class="bg-pink-50 hover:bg-pink-100 text-pink-500 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 border border-pink-200 transition active:scale-90">
+                                    <i class="fa-solid fa-heart text-rose-500"></i>
+                                    <span>${wish.likes || 0}</span>
+                                </button>
+                                <button onclick="openEditWishModal('${wish.id}')" title="Chỉnh sửa lời chúc" class="bg-amber-50 hover:bg-amber-100 text-amber-600 w-8 h-8 rounded-full flex items-center justify-center border border-amber-200 transition active:scale-90">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="openDeleteModal('${wish.id}', '${safeName.replace(/'/g, "\\'")}')" title="Xóa lời chúc" class="bg-rose-50 hover:bg-rose-100 text-rose-500 w-8 h-8 rounded-full flex items-center justify-center border border-rose-200 transition active:scale-90">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <!-- Nội dung lời nhắn -->
