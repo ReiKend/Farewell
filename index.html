@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farewell Ms. Trà - Merry Christmas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Quicksand & Dancing Script cho nét chữ mềm mại, dễ thương -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti cho hiệu ứng pháo giấy ăn mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'sans-serif'],
+                        handwriting: ['Dancing Script', 'cursive'],
+                    },
+                    colors: {
+                        pink: {
+                            50: '#fff5f7',
+                            100: '#ffe4e9',
+                            200: '#fecdd6',
+                            300: '#fda4b4',
+                            400: '#fb718b',
+                            500: '#f43f62',
+                            600: '#e11d48',
+                        },
+                        xmas: {
+                            gold: '#f59e0b',
+                            green: '#10b981',
+                            cream: '#fffaf0',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Hiệu ứng tuyết rơi mềm mại */
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Tùy chỉnh thanh cuộn tông hồng */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #fff5f7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #fda4b4;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #fb718b;
+        }
+
+        /* Hiệu ứng khung ảnh Polaroid */
+        .polaroid-card {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .polaroid-card:hover {
+            transform: translateY(-6px) rotate(0deg) !important;
+            box-shadow: 0 20px 25px -5px rgba(244, 63, 94, 0.15), 0 10px 10px -5px rgba(244, 63, 94, 0.08);
+            z-index: 10;
+        }
+
+        /* Hiệu ứng đèn nháy Giáng sinh */
+        .fairy-light {
+            animation: twinkle 1.5s infinite alternate;
+        }
+        .fairy-light:nth-child(odd) {
+            animation-delay: 0.7s;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.4; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 10px currentColor; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-pink-50 via-pink-100/60 to-rose-100 min-h-screen text-gray-700 relative overflow-x-hidden selection:bg-pink-300 selection:text-white">
+
+    <!-- Canvas Tuyết Rơi -->
+    <canvas id="snow-canvas"></canvas>
+
+    <!-- Dây đèn trang trí Giáng Sinh trên cùng -->
+    <div class="w-full overflow-hidden flex justify-around items-center py-2 bg-pink-200/40 backdrop-blur-sm border-b border-pink-200 sticky top-0 z-40">
+        <div class="flex space-x-6 sm:space-x-10 text-xs sm:text-sm">
+            <span class="fairy-light text-rose-500"><i class="fa-solid fa-star"></i></span>
+            <span class="fairy-light text-amber-400"><i class="fa-solid fa-bell"></i></span>
+            <span class="fairy-light text-emerald-500"><i class="fa-solid fa-tree"></i></span>
+            <span class="fairy-light text-pink-500"><i class="fa-solid fa-heart"></i></span>
+            <span class="fairy-light text-amber-400"><i class="fa-solid fa-gift"></i></span>
+            <span class="fairy-light text-rose-500 hidden sm:inline"><i class="fa-solid fa-candy-cane"></i></span>
+            <span class="fairy-light text-emerald-500 hidden md:inline"><i class="fa-solid fa-snowflake"></i></span>
+            <span class="fairy-light text-pink-500 hidden md:inline"><i class="fa-solid fa-star"></i></span>
+        </div>
+        
+        <!-- Nút Chia Sẻ Link Nhanh -->
+        <button onclick="copyShareLink()" class="bg-white/90 hover:bg-pink-500 hover:text-white text-pink-600 font-semibold px-3 py-1.5 rounded-full text-xs sm:text-sm shadow-sm border border-pink-200 transition flex items-center gap-1.5 active:scale-95">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>Chia sẻ link gửi lời chúc</span>
+        </button>
+    </div>
+
+    <!-- Thông báo Toast (Thay thế cho alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Container Chính -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-20 relative z-10">
+
+        <!-- HERO SECTION: Thông tin Trợ Giảng & Tùy chỉnh Avatar -->
+        <header class="bg-white/80 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-xl shadow-pink-200/50 border-2 border-pink-200 relative overflow-hidden mb-10">
+            <!-- Họa tiết trang trí góc -->
+            <div class="absolute -top-6 -left-6 text-pink-200/60 text-7xl rotate-12 pointer-events-none">
+                <i class="fa-solid fa-snowflake"></i>
+            </div>
+            <div class="absolute -bottom-6 -right-6 text-pink-200/60 text-8xl -rotate-12 pointer-events-none">
+                <i class="fa-solid fa-holly-berry"></i>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                <!-- Khung Ảnh Đại Diện Trợ Giảng (Có thể click để thay đổi ảnh) -->
+                <div class="relative group shrink-0">
+                    <!-- Mũ Ông Già Noel SVG trang trí -->
+                    <svg class="w-16 h-16 absolute -top-7 -left-4 -rotate-12 z-20 drop-shadow-md pointer-events-none animate-float" viewBox="0 0 100 100">
+                        <path d="M20,75 C20,35 55,15 85,35 C70,45 65,65 70,75 Z" fill="#f43f62"/>
+                        <circle cx="88" cy="36" r="10" fill="#ffffff"/>
+                        <rect x="12" y="70" width="65" height="16" rx="8" fill="#ffffff"/>
+                    </svg>
+
+                    <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full p-2 bg-gradient-to-tr from-pink-400 via-rose-300 to-amber-200 shadow-lg">
+                        <div class="w-full h-full rounded-full overflow-hidden bg-pink-50 relative">
+                            <img id="ta-avatar-img" 
+                                 src="https://placehold.co/400x400/ffe4e9/f43f62?text=Anh+Tro+Giang" 
+                                 alt="Ảnh Trợ Giảng" 
+                                 class="w-full h-full object-cover transition duration-300 group-hover:scale-105"
+                                 onerror="this.src='https://placehold.co/400x400/ffe4e9/f43f62?text=Lovely+TA'">
+                            
+                            <!-- Lớp phủ cho phép đổi ảnh Avatar -->
+                            <label for="avatar-upload-input" class="absolute inset-0 bg-pink-900/50 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[2px]">
+                                <i class="fa-solid fa-camera text-2xl mb-1"></i>
+                                <span class="text-xs font-semibold text-center px-2">Đổi ảnh đại diện</span>
+                            </label>
+                            <input type="file" id="avatar-upload-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                        </div>
+                    </div>
+                    <span class="absolute bottom-2 right-2 bg-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md border-2 border-white">
+                        ✨ Best TA ✨
+                    </span>
+                </div>
+
+                <!-- Lời Ngỏ & Chỉnh sửa tên -->
+                <div class="text-center md:text-left flex-1">
+                    <div class="inline-flex items-center gap-2 bg-pink-100 text-pink-600 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-3 shadow-inner">
+                        <i class="fa-solid fa-sleigh"></i>
+                        <span>Merry Christmas & Happy New Journey</span>
+                        <i class="fa-solid fa-gifts"></i>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-2">
+                        <h1 class="font-handwriting text-4xl sm:text-5xl lg:text-6xl font-bold text-pink-600 drop-shadow-sm">
+                            Farewell <span id="ta-name-display" class="underline decoration-pink-300 decoration-wavy underline-offset-4">Chị Trợ Giảng</span>!
+                        </h1>
+                        <button onclick="openEditHeaderModal()" title="Chỉnh sửa tên và lời mở đầu" class="text-pink-400 hover:text-pink-600 bg-pink-50 hover:bg-pink-100 p-2 rounded-full transition">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+                    </div>
+
+                    <p id="ta-subtitle-display" class="text-gray-600 text-sm sm:text-base leading-relaxed max-w-2xl mb-5">
+                        Cảm ơn Ms. Trà vì đã luôn tận tâm và đồng hành cùng lớp trong suốt thời gian qua. Mùa Giáng sinh này tuy có chút lưu luyến khi phải nói lời tạm biệt, nhưng cả lớp chúc Trà luôn rạng rỡ, hạnh phúc và thành công rực rỡ trên chặng đường mới nhé! 🎄💖
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                        <a href="#wish-form-section" class="bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white font-bold px-6 py-3 rounded-2xl shadow-lg shadow-pink-300/60 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                            <span>Gửi Lời Chúc & Ảnh Kỷ Niệm</span>
+                        </a>
+                        <button onclick="triggerConfetti()" class="bg-white hover:bg-pink-50 text-pink-500 font-bold px-5 py-3 rounded-2xl border-2 border-pink-200 shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+                            <span>Thả Tim & Pháo Giấy</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- BẢNG ẢNH KỶ NIỆM NỔI BẬT (Tùy chỉnh 4 khung ảnh chính) -->
+        <section class="mb-12">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-2">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-pink-600 flex items-center gap-2">
+                        <i class="fa-solid fa-images text-rose-400"></i>
+                        <span>Góc Kỷ Niệm Đáng Nhớ</span>
+                    </h2>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1">Bấm trực tiếp vào từng khung ảnh bên dưới để bạn hoặc mọi người tải lên hình ảnh kỷ niệm đẹp nhất!</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="featured-photos-grid">
+                <!-- 4 Khung ảnh kỷ niệm có thể click để thay ảnh trực tiếp -->
+                <!-- Khung 1 -->
+                <div class="polaroid-card bg-white p-3 pb-5 rounded-2xl shadow-md border border-pink-100 -rotate-1 relative group">
+                    <div class="aspect-square rounded-xl overflow-hidden bg-pink-50 relative mb-3">
+                        <img id="featured-img-0" src="https://placehold.co/400x400/fecdd6/e11d48?text=Ky+Niem+1+%2B" alt="Kỷ niệm 1" class="w-full h-full object-cover">
+                        <label for="featured-input-0" class="absolute inset-0 bg-pink-900/40 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[1px]">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1"></i>
+                            <span class="text-xs font-bold bg-pink-500 px-3 py-1 rounded-full">Thay ảnh này</span>
+                        </label>
+                        <input type="file" id="featured-input-0" accept="image/*" class="hidden" onchange="handleFeaturedPhotoUpload(event, 0)">
+                    </div>
+                    <p class="font-handwriting text-xl text-center text-pink-600 font-bold">Ngày đầu gặp gỡ ✨</p>
+                </div>
+
+                <!-- Khung 2 -->
+                <div class="polaroid-card bg-white p-3 pb-5 rounded-2xl shadow-md border border-pink-100 rotate-1 relative group">
+                    <div class="aspect-square rounded-xl overflow-hidden bg-pink-50 relative mb-3">
+                        <img id="featured-img-1" src="https://placehold.co/400x400/ffe4e9/f43f62?text=Ky+Niem+2+%2B" alt="Kỷ niệm 2" class="w-full h-full object-cover">
+                        <label for="featured-input-1" class="absolute inset-0 bg-pink-900/40 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[1px]">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1"></i>
+                            <span class="text-xs font-bold bg-pink-500 px-3 py-1 rounded-full">Thay ảnh này</span>
+                        </label>
+                        <input type="file" id="featured-input-1" accept="image/*" class="hidden" onchange="handleFeaturedPhotoUpload(event, 1)">
+                    </div>
+                    <p class="font-handwriting text-xl text-center text-pink-600 font-bold">Những buổi học vui 📚</p>
+                </div>
+
+                <!-- Khung 3 -->
+                <div class="polaroid-card bg-white p-3 pb-5 rounded-2xl shadow-md border border-pink-100 -rotate-1 relative group">
+                    <div class="aspect-square rounded-xl overflow-hidden bg-pink-50 relative mb-3">
+                        <img id="featured-img-2" src="https://placehold.co/400x400/fecdd6/e11d48?text=Ky+Niem+3+%2B" alt="Kỷ niệm 3" class="w-full h-full object-cover">
+                        <label for="featured-input-2" class="absolute inset-0 bg-pink-900/40 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[1px]">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1"></i>
+                            <span class="text-xs font-bold bg-pink-500 px-3 py-1 rounded-full">Thay ảnh này</span>
+                        </label>
+                        <input type="file" id="featured-input-2" accept="image/*" class="hidden" onchange="handleFeaturedPhotoUpload(event, 2)">
+                    </div>
+                    <p class="font-handwriting text-xl text-center text-pink-600 font-bold">Khoảnh khắc đáng nhớ 💖</p>
+                </div>
+
+                <!-- Khung 4 -->
+                <div class="polaroid-card bg-white p-3 pb-5 rounded-2xl shadow-md border border-pink-100 rotate-2 relative group">
+                    <div class="aspect-square rounded-xl overflow-hidden bg-pink-50 relative mb-3">
+                        <img id="featured-img-3" src="https://placehold.co/400x400/ffe4e9/f43f62?text=Ky+Niem+4+%2B" alt="Kỷ niệm 4" class="w-full h-full object-cover">
+                        <label for="featured-input-3" class="absolute inset-0 bg-pink-900/40 text-white flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer backdrop-blur-[1px]">
+                            <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1"></i>
+                            <span class="text-xs font-bold bg-pink-500 px-3 py-1 rounded-full">Thay ảnh này</span>
+                        </label>
+                        <input type="file" id="featured-input-3" accept="image/*" class="hidden" onchange="handleFeaturedPhotoUpload(event, 3)">
+                    </div>
+                    <p class="font-handwriting text-xl text-center text-pink-600 font-bold">Mãi là gia đình 🎄</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- KHU VỰC GỬI LỜI CHÚC & DANH SÁCH LỜI CHÚC -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- CỘT TRÁI: Form Gửi Lời Chúc Kèm Ảnh (5 cột trên màn hình lớn) -->
+            <section id="wish-form-section" class="lg:col-span-5 bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-xl shadow-pink-200/40 border-2 border-pink-200 sticky top-16">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-12 h-12 rounded-2xl bg-pink-100 text-pink-500 flex items-center justify-center text-2xl shadow-inner">
+                        <i class="fa-solid fa-sleigh"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-pink-600">Gửi Thiệp Giáng Sinh</h2>
+                        <p class="text-xs text-gray-500">Viết đôi lời nhắn nhủ và đính kèm ảnh kỷ niệm</p>
+                    </div>
+                </div>
+
+                <form id="wish-form" onsubmit="submitWish(event)" class="space-y-4">
+                    <!-- Tên người gửi -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1.5">
+                            Tên của bạn <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-pink-400">
+                                <i class="fa-solid fa-user-pen"></i>
+                            </span>
+                            <input type="text" id="sender-name" required placeholder="VD: Minh Anh (Lớp IELTS)..." 
+                                   class="w-full pl-10 pr-4 py-3 bg-pink-50/50 border border-pink-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pink-400 focus:bg-white transition text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Sticker biểu cảm -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1.5">Chọn biểu tượng Giáng sinh</label>
+                        <div class="flex gap-2 flex-wrap" id="sticker-selector">
+                            <button type="button" onclick="selectSticker('🎄', this)" class="sticker-btn active bg-pink-200 border-2 border-pink-500 text-xl p-2 rounded-xl transition">🎄</button>
+                            <button type="button" onclick="selectSticker('🎅', this)" class="sticker-btn bg-pink-50 border border-pink-200 hover:bg-pink-100 text-xl p-2 rounded-xl transition">🎅</button>
+                            <button type="button" onclick="selectSticker('🎁', this)" class="sticker-btn bg-pink-50 border border-pink-200 hover:bg-pink-100 text-xl p-2 rounded-xl transition">🎁</button>
+                            <button type="button" onclick="selectSticker('⛄', this)" class="sticker-btn bg-pink-50 border border-pink-200 hover:bg-pink-100 text-xl p-2 rounded-xl transition">⛄</button>
+                            <button type="button" onclick="selectSticker('💖', this)" class="sticker-btn bg-pink-50 border border-pink-200 hover:bg-pink-100 text-xl p-2 rounded-xl transition">💖</button>
+                            <button type="button" onclick="selectSticker('🦌', this)" class="sticker-btn bg-pink-50 border border-pink-200 hover:bg-pink-100 text-xl p-2 rounded-xl transition">🦌</button>
+                        </div>
+                        <input type="hidden" id="selected-sticker" value="🎄">
+                    </div>
+
+                    <!-- Nội dung lời chúc -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1.5">
+                            Lời chúc yêu thương <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea id="wish-message" rows="4" required placeholder="Gửi những lời chúc tốt đẹp nhất đến trợ giảng của chúng mình..." 
+                                  class="w-full p-3.5 bg-pink-50/50 border border-pink-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-pink-400 focus:bg-white transition text-sm resize-none"></textarea>
+                    </div>
+
+                    <!-- Upload hình ảnh kỷ niệm -->
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1.5">
+                            Đính kèm ảnh kỷ niệm (Tùy chọn)
+                        </label>
+                        <div class="border-2 border-dashed border-pink-300 rounded-2xl p-4 text-center bg-pink-50/30 hover:bg-pink-50 transition cursor-pointer relative" onclick="document.getElementById('wish-image-input').click()">
+                            <input type="file" id="wish-image-input" accept="image/*" class="hidden" onchange="previewWishImage(event)">
+                            
+                            <div id="upload-placeholder" class="py-2">
+                                <i class="fa-solid fa-cloud-arrow-up text-3xl text-pink-400 mb-2"></i>
+                                <p class="text-xs font-semibold text-pink-600">Bấm để chọn ảnh từ máy tính hoặc điện thoại</p>
+                                <p class="text-[11px] text-gray-400 mt-1">Ảnh sẽ tự động tối ưu kích thước siêu nét</p>
+                            </div>
+
+                            <!-- Khung xem trước ảnh đã chọn -->
+                            <div id="image-preview-wrapper" class="hidden relative">
+                                <img id="wish-image-preview" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl shadow-sm object-contain">
+                                <button type="button" onclick="removeWishImage(event)" class="absolute top-2 right-2 bg-rose-500 text-white w-7 h-7 rounded-full flex items-center justify-center shadow-md hover:bg-rose-600 transition">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nút Gửi -->
+                    <button type="submit" id="submit-wish-btn" class="w-full bg-gradient-to-r from-pink-500 via-rose-500 to-pink-500 hover:from-pink-600 hover:to-rose-600 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-pink-300/60 transition transform active:scale-95 flex items-center justify-center gap-2 text-base">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Gửi Lời Chúc Lên Bảng</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- CỘT PHẢI: Bảng Tường Lời Chúc Của Mọi Người (7 cột trên màn hình lớn) -->
+            <section class="lg:col-span-7">
+                <div class="flex items-center justify-between mb-6 bg-white/70 backdrop-blur-sm px-5 py-3.5 rounded-2xl border border-pink-200 shadow-sm">
+                    <h2 class="text-xl sm:text-2xl font-bold text-pink-600 flex items-center gap-2">
+                        <i class="fa-solid fa-tree text-emerald-500"></i>
+                        <span>Cây Thông Lời Chúc</span>
+                    </h2>
+                    <span id="wishes-count-badge" class="bg-pink-500 text-white text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full shadow-sm">
+                        Đang tải...
+                    </span>
+                </div>
+
+                <!-- Danh sách các thẻ lời chúc -->
+                <div id="wishes-list" class="space-y-6">
+                    <!-- Trạng thái đang tải -->
+                    <div class="text-center py-12 bg-white/60 rounded-3xl border border-pink-100">
+                        <i class="fa-solid fa-snowflake fa-spin text-4xl text-pink-400 mb-3"></i>
+                        <p class="text-pink-600 font-semibold">Đang tải những lời chúc ngọt ngào...</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- MODAL CHỈNH SỬA THÔNG TIN TRỢ GIẢNG -->
+    <div id="edit-header-modal" class="fixed inset-0 bg-pink-950/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-pink-200 transform transition-all">
+            <div class="flex justify-between items-center mb-5">
+                <h3 class="text-xl font-bold text-pink-600 flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Tùy Chỉnh Trang Farewell</span>
+                </h3>
+                <button onclick="closeEditHeaderModal()" class="text-gray-400 hover:text-pink-500 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Tên Trợ Giảng</label>
+                    <input type="text" id="edit-ta-name" class="w-full px-4 py-2.5 bg-pink-50 border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Lời mở đầu / Lời nhắn chung</label>
+                    <textarea id="edit-ta-subtitle" rows="4" class="w-full px-4 py-2.5 bg-pink-50 border border-pink-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-pink-400 text-sm"></textarea>
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeEditHeaderModal()" class="flex-1 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition text-sm">Hủy</button>
+                    <button type="button" onclick="saveHeaderSettings()" class="flex-1 py-2.5 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-xl shadow-md transition text-sm">Lưu Thay Đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM ẢNH PHÓNG TO -->
+    <div id="image-lightbox-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="closeLightbox()">
+        <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white hover:text-pink-300 text-2xl p-2">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="lightbox-img" src="" alt="Ảnh phóng to" class="max-w-full max-h-[80vh] rounded-2xl shadow-2xl border-4 border-white object-contain">
+            <p id="lightbox-caption" class="text-white font-semibold mt-3 text-center bg-pink-600/80 px-4 py-1.5 rounded-full text-sm"></p>
+        </div>
+    </div>
+
+    <!-- SCRIPT LOGIC & FIREBASE CLOUD STORAGE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 1. Khởi tạo Firebase với cấu hình môi trường
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'farewell-ta-xmas';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentImageBase64 = null; // Lưu ảnh đang chọn để gửi lời chúc
+
+        // Dữ liệu mặc định ban đầu nếu chưa có dữ liệu trên Cloud
+        let pageSettings = {
+            taName: "Chị Trợ Giảng",
+            subtitle: "Cảm ơn vì đã luôn tận tâm, dịu dàng và đồng hành cùng chúng mình trong suốt thời gian qua. Mùa Giáng sinh này tuy có chút lưu luyến khi phải nói lời tạm biệt, nhưng tụi mình chúc bạn luôn rạng rỡ, hạnh phúc và thành công rực rỡ trên chặng đường mới nhé! 🎄💖",
+            avatarUrl: "https://placehold.co/400x400/ffe4e9/f43f62?text=Anh+Tro+Giang",
+            featuredPhotos: [
+                "https://placehold.co/400x400/fecdd6/e11d48?text=Ky+Niem+1+%2B",
+                "https://placehold.co/400x400/ffe4e9/f43f62?text=Ky+Niem+2+%2B",
+                "https://placehold.co/400x400/fecdd6/e11d48?text=Ky+Niem+3+%2B",
+                "https://placehold.co/400x400/ffe4e9/f43f62?text=Ky+Niem+4+%2B"
+            ]
+        };
+
+        // Khởi chạy ứng dụng
+        async function initApp() {
+            if (firebaseConfig) {
+                try {
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    // Đăng nhập ẩn danh hoặc bằng token trước khi truy vấn dữ liệu (RULE 3)
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            currentUser = user;
+                            setupRealtimeListeners();
+                        }
+                    });
+                } catch (err) {
+                    console.error("Lỗi khởi tạo Firebase:", err);
+                    renderLocalFallback();
+                }
+            } else {
+                renderLocalFallback();
+            }
+        }
+
+        // Lắng nghe dữ liệu thời gian thực từ Firestore (Tuân thủ nghiêm ngặt RULE 1 & RULE 2)
+        function setupRealtimeListeners() {
+            if (!db || !currentUser) return;
+
+            // 1. Lắng nghe cài đặt trang & 5 khung ảnh tùy chỉnh (Public data)
+            const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_settings', 'main');
+            onSnapshot(settingsDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    pageSettings = { ...pageSettings, ...data };
+                    updateHeaderUI();
+                } else {
+                    // Tạo document mặc định nếu chưa tồn tại
+                    setDoc(settingsDocRef, pageSettings).catch(e => console.error(e));
+                }
+            }, (error) => {
+                console.error("Lỗi đọc settings:", error);
+            });
+
+            // 2. Lắng nghe danh sách lời chúc của mọi người (Public data)
+            const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes');
+            onSnapshot(wishesColRef, (snapshot) => {
+                const wishes = [];
+                snapshot.forEach((doc) => {
+                    wishes.push({ id: doc.id, ...doc.data() });
+                });
+                // Sắp xếp mới nhất lên đầu bằng JavaScript (Tuân thủ RULE 2 - không dùng orderBy)
+                wishes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderWishesList(wishes);
+            }, (error) => {
+                console.error("Lỗi đọc danh sách lời chúc:", error);
+            });
+        }
+
+        function renderLocalFallback() {
+            updateHeaderUI();
+            renderWishesList([]);
+        }
+
+        // Cập nhật giao diện phần Header & 4 ảnh kỷ niệm
+        function updateHeaderUI() {
+            document.getElementById('ta-name-display').textContent = pageSettings.taName;
+            document.getElementById('ta-subtitle-display').textContent = pageSettings.subtitle;
+            document.getElementById('ta-avatar-img').src = pageSettings.avatarUrl;
+
+            if (Array.isArray(pageSettings.featuredPhotos)) {
+                pageSettings.featuredPhotos.forEach((url, idx) => {
+                    const imgEl = document.getElementById(`featured-img-${idx}`);
+                    if (imgEl && url) imgEl.src = url;
+                });
+            }
+        }
+
+        // Hàm nén ảnh thông minh để lưu trữ nhanh chóng, mượt mà (dưới 350KB)
+        function compressImage(file, maxWidth = 800, quality = 0.75) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = (err) => reject(err);
+                };
+                reader.onerror = (err) => reject(err);
+            });
+        }
+
+        // Xử lý thay đổi ảnh Avatar Trợ Giảng
+        window.handleAvatarUpload = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showToast("Đang tải ảnh đại diện lên...", "info");
+            try {
+                const compressedBase64 = await compressImage(file, 500, 0.8);
+                pageSettings.avatarUrl = compressedBase64;
+                updateHeaderUI();
+
+                if (db && currentUser) {
+                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_settings', 'main');
+                    await setDoc(settingsDocRef, pageSettings, { merge: true });
+                }
+                showToast("Đã cập nhật ảnh đại diện thành công! 💖", "success");
+            } catch (err) {
+                showToast("Có lỗi khi tải ảnh, vui lòng thử ảnh khác nhỏ hơn!", "error");
+            }
+        };
+
+        // Xử lý thay đổi 4 ảnh kỷ niệm nổi bật
+        window.handleFeaturedPhotoUpload = async function(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            showToast(`Đang cập nhật ảnh kỷ niệm số ${index + 1}...`, "info");
+            try {
+                const compressedBase64 = await compressImage(file, 650, 0.75);
+                const updatedPhotos = [...pageSettings.featuredPhotos];
+                updatedPhotos[index] = compressedBase64;
+                pageSettings.featuredPhotos = updatedPhotos;
+                updateHeaderUI();
+
+                if (db && currentUser) {
+                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_settings', 'main');
+                    await setDoc(settingsDocRef, { featuredPhotos: updatedPhotos }, { merge: true });
+                }
+                showToast("Đã lưu ảnh kỷ niệm mới! ✨", "success");
+            } catch (err) {
+                showToast("Không thể tải ảnh này lên, hãy thử lại nhé!", "error");
+            }
+        };
+
+        // Mở / Đóng Modal chỉnh sửa tên & lời mở đầu
+        window.openEditHeaderModal = function() {
+            document.getElementById('edit-ta-name').value = pageSettings.taName;
+            document.getElementById('edit-ta-subtitle').value = pageSettings.subtitle;
+            document.getElementById('edit-header-modal').classList.remove('hidden');
+        };
+
+        window.closeEditHeaderModal = function() {
+            document.getElementById('edit-header-modal').classList.add('hidden');
+        };
+
+        window.saveHeaderSettings = async function() {
+            const newName = document.getElementById('edit-ta-name').value.trim();
+            const newSubtitle = document.getElementById('edit-ta-subtitle').value.trim();
+
+            if (!newName) {
+                showToast("Vui lòng nhập tên trợ giảng nhé!", "error");
+                return;
+            }
+
+            pageSettings.taName = newName;
+            pageSettings.subtitle = newSubtitle;
+            updateHeaderUI();
+            closeEditHeaderModal();
+
+            if (db && currentUser) {
+                try {
+                    const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_settings', 'main');
+                    await setDoc(settingsDocRef, {
+                        taName: newName,
+                        subtitle: newSubtitle
+                    }, { merge: true });
+                    showToast("Đã cập nhật thông tin trang! 🎄", "success");
+                } catch (err) {
+                    showToast("Lỗi khi lưu lên đám mây!", "error");
+                }
+            }
+        };
+
+        // Chọn Sticker Giáng Sinh
+        window.selectSticker = function(sticker, btnElement) {
+            document.getElementById('selected-sticker').value = sticker;
+            document.querySelectorAll('.sticker-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-200', 'border-2', 'border-pink-500');
+                btn.classList.add('bg-pink-50', 'border', 'border-pink-200');
+            });
+            btnElement.classList.remove('bg-pink-50', 'border', 'border-pink-200');
+            btnElement.classList.add('bg-pink-200', 'border-2', 'border-pink-500');
+        };
+
+        // Xem trước ảnh đính kèm trong Form lời chúc
+        window.previewWishImage = async function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                currentImageBase64 = await compressImage(file, 750, 0.75);
+                document.getElementById('wish-image-preview').src = currentImageBase64;
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                document.getElementById('image-preview-wrapper').classList.remove('hidden');
+            } catch (err) {
+                showToast("Lỗi xử lý ảnh, vui lòng chọn ảnh khác!", "error");
+            }
+        };
+
+        // Xóa ảnh đang chọn trong Form
+        window.removeWishImage = function(event) {
+            event.stopPropagation();
+            currentImageBase64 = null;
+            document.getElementById('wish-image-input').value = "";
+            document.getElementById('wish-image-preview').src = "";
+            document.getElementById('image-preview-wrapper').classList.add('hidden');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+        };
+
+        // Gửi lời chúc mới lên Firestore
+        window.submitWish = async function(event) {
+            event.preventDefault();
+            const senderName = document.getElementById('sender-name').value.trim();
+            const message = document.getElementById('wish-message').value.trim();
+            const sticker = document.getElementById('selected-sticker').value;
+
+            if (!senderName || !message) {
+                showToast("Bạn hãy nhập tên và lời chúc nhé!", "error");
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-wish-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>Đang gửi thiệp...</span>`;
+
+            const newWish = {
+                senderName: senderName,
+                message: message,
+                sticker: sticker,
+                imageUrl: currentImageBase64 || null,
+                likes: 0,
+                createdAt: Date.now(),
+                authorId: currentUser ? currentUser.uid : 'guest'
+            };
+
+            try {
+                if (db && currentUser) {
+                    const wishesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes');
+                    await addDoc(wishesColRef, newWish);
+                }
+
+                // Reset form
+                document.getElementById('wish-form').reset();
+                currentImageBase64 = null;
+                document.getElementById('image-preview-wrapper').classList.add('hidden');
+                document.getElementById('upload-placeholder').classList.remove('hidden');
+                
+                triggerConfetti();
+                showToast("Đã gửi lời chúc Giáng sinh thành công! 🎁💖", "success");
+            } catch (err) {
+                console.error("Lỗi gửi lời chúc:", err);
+                showToast("Có lỗi xảy ra khi gửi, vui lòng thử lại!", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>Gửi Lời Chúc Lên Bảng</span>`;
+            }
+        };
+
+        // Thả tim cho lời chúc
+        window.likeWish = async function(wishId, currentLikes) {
+            if (!db || !currentUser) return;
+            try {
+                const wishDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'farewell_wishes', wishId);
+                await updateDoc(wishDocRef, {
+                    likes: (currentLikes || 0) + 1
+                });
+            } catch (err) {
+                console.error("Lỗi thả tim:", err);
+            }
+        };
+
+        // Hiển thị danh sách lời chúc ra màn hình
+        function renderWishesList(wishes) {
+            const container = document.getElementById('wishes-list');
+            const countBadge = document.getElementById('wishes-count-badge');
+            countBadge.textContent = `${wishes.length} lời chúc`;
+
+            if (wishes.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-10 text-center border-2 border-dashed border-pink-200">
+                        <div class="text-5xl mb-3">🎅🎄</div>
+                        <h3 class="text-lg font-bold text-pink-600 mb-1">Chưa có lời chúc nào trên cây thông!</h3>
+                        <p class="text-sm text-gray-500">Hãy là người đầu tiên gửi thiệp Giáng sinh và hình ảnh kỷ niệm cho trợ giảng nhé!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = wishes.map(wish => {
+                const dateStr = wish.createdAt ? new Date(wish.createdAt).toLocaleDateString('vi-VN', {
+                    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                }) : 'Vừa xong';
+
+                const safeName = escapeHTML(wish.senderName);
+                const safeMsg = escapeHTML(wish.message).replace(/\n/g, '<br>');
+
+                return `
+                    <article class="bg-white/90 backdrop-blur-md rounded-3xl p-6 shadow-md hover:shadow-xl shadow-pink-200/40 border border-pink-100 transition duration-300 relative overflow-hidden">
+                        <!-- Dải ruy băng góc trên -->
+                        <div class="flex items-start justify-between gap-4 mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-200 flex items-center justify-center text-2xl shadow-sm border border-pink-200 shrink-0">
+                                    ${wish.sticker || '🎄'}
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 text-base sm:text-lg">${safeName}</h4>
+                                    <span class="text-xs text-pink-400 font-medium flex items-center gap-1">
+                                        <i class="fa-regular fa-clock"></i> ${dateStr}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Nút Thả tim -->
+                            <button onclick="likeWish('${wish.id}', ${wish.likes || 0})" class="bg-pink-50 hover:bg-pink-100 text-pink-500 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 border border-pink-200 transition active:scale-90">
+                                <i class="fa-solid fa-heart text-rose-500"></i>
+                                <span>${wish.likes || 0}</span>
+                            </button>
+                        </div>
+
+                        <!-- Nội dung lời nhắn -->
+                        <div class="text-gray-700 text-sm sm:text-base leading-relaxed bg-pink-50/40 p-4 rounded-2xl border border-pink-100/80 mb-3">
+                            ${safeMsg}
+                        </div>
+
+                        <!-- Hình ảnh kỷ niệm đính kèm (nếu có) -->
+                        ${wish.imageUrl ? `
+                            <div class="mt-3 rounded-2xl overflow-hidden border-2 border-pink-100 bg-pink-50/30 cursor-pointer group relative" onclick="openLightbox('${wish.imageUrl}', 'Kỷ niệm từ ${safeName}')">
+                                <img src="${wish.imageUrl}" alt="Ảnh kỷ niệm từ ${safeName}" class="w-full max-h-80 object-cover transition duration-300 group-hover:scale-[1.02]">
+                                <div class="absolute bottom-2 right-2 bg-black/50 text-white text-xs px-2.5 py-1 rounded-full backdrop-blur-sm opacity-0 group-hover:opacity-100 transition">
+                                    <i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to
+                                </div>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Chống XSS khi hiển thị nội dung người dùng nhập
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Phóng to ảnh khi click
+        window.openLightbox = function(imgUrl, caption) {
+            document.getElementById('lightbox-img').src = imgUrl;
+            document.getElementById('lightbox-caption').textContent = caption;
+            document.getElementById('image-lightbox-modal').classList.remove('hidden');
+        };
+
+        window.closeLightbox = function() {
+            document.getElementById('image-lightbox-modal').classList.add('hidden');
+        };
+
+        // Sao chép link chia sẻ cho mọi người (Sử dụng execCommand theo chuẩn)
+        window.copyShareLink = function() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast("Đã sao chép đường link! Hãy gửi cho mọi người cùng viết lời chúc nhé 🔗💖", "success");
+        };
+
+        // Hiển thị thông báo Toast góc màn hình
+        window.showToast = function(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-pink-500 text-white border-pink-600',
+                error: 'bg-rose-600 text-white border-rose-700',
+                info: 'bg-white text-pink-600 border-pink-300'
+            };
+
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg border font-semibold text-xs sm:text-sm flex items-center gap-2 transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+            
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        // Hiệu ứng Pháo giấy tông Hồng & Vàng Giáng sinh
+        window.triggerConfetti = function() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#f43f62', '#fda4b4', '#fb718b', '#f59e0b', '#10b981']
+                });
+            }
+        };
+
+        // Hiệu ứng Tuyết rơi nhẹ nhàng trên nền Canvas
+        function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const snowflakes = Array.from({ length: 55 }, () => ({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                radius: Math.random() * 3.5 + 1.5,
+                speedY: Math.random() * 1 + 0.4,
+                speedX: Math.random() * 0.6 - 0.3,
+                opacity: Math.random() * 0.6 + 0.3
+            }));
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, width, height);
+                snowflakes.forEach(flake => {
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.fill();
+
+                    flake.y += flake.speedY;
+                    flake.x += flake.speedX;
+
+                    if (flake.y > height) {
+                        flake.y = -5;
+                        flake.x = Math.random() * width;
+                    }
+                    if (flake.x > width) flake.x = 0;
+                    if (flake.x < 0) flake.x = width;
+                });
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        // Khởi chạy khi trang tải xong
+        window.addEventListener('DOMContentLoaded', () => {
+            initSnowfall();
+            initApp();
+        });
+    </script>
+</body>
+</html>
