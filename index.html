@@ -1257,5 +1257,60 @@
             initApp();
         });
     </script>
+    <!-- Trình phát nhạc nền Giáng sinh -->
+<audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+<button id="music-toggle-btn" onclick="toggleBgMusic()" title="Bật / Tắt nhạc nền"
+  style="position: fixed; bottom: 20px; right: 20px; z-index: 9999; 
+         background: linear-gradient(135deg, #ff758c, #ff7eb3); color: white; 
+         border: 2px solid white; border-radius: 999px; padding: 10px 18px; 
+         font-weight: 600; font-size: 14px; box-shadow: 0 4px 15px rgba(255, 117, 140, 0.45); 
+         cursor: pointer; display: flex; align-items: center; gap: 8px; transition: transform 0.2s;">
+  <span id="music-icon">🎵</span>
+  <span id="music-label">Bật nhạc</span>
+</button>
+
+<script>
+  const bgMusic = document.getElementById('bg-music');
+  const musicIcon = document.getElementById('music-icon');
+  const musicLabel = document.getElementById('music-label');
+  let isMusicPlaying = false;
+  let userPaused = false;
+
+  bgMusic.volume = 0.45; // Âm lượng 45% êm dịu
+
+  function updateMusicUI(playing) {
+    isMusicPlaying = playing;
+    musicIcon.textContent = playing ? '🎶' : '🔇';
+    musicLabel.textContent = playing ? 'Đang phát nhạc' : 'Bật nhạc';
+  }
+
+  function toggleBgMusic() {
+    if (isMusicPlaying) {
+      bgMusic.pause();
+      userPaused = true;
+      updateMusicUI(false);
+    } else {
+      bgMusic.play().then(() => {
+        userPaused = false;
+        updateMusicUI(true);
+      }).catch(() => {});
+    }
+  }
+
+  // Tự động phát nhạc ngay khi người dùng chạm hoặc click lần đầu vào trang
+  function autoStartMusic() {
+    if (!isMusicPlaying && !userPaused) {
+      bgMusic.play().then(() => {
+        updateMusicUI(true);
+        document.removeEventListener('click', autoStartMusic);
+        document.removeEventListener('touchstart', autoStartMusic);
+      }).catch(() => {});
+    }
+  }
+
+  document.addEventListener('click', autoStartMusic);
+  document.addEventListener('touchstart', autoStartMusic);
+</script>
 </body>
 </html>
